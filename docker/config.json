@@ -1,0 +1,12 @@
+{
+	"credsStore": "ecr-login",
+	"HttpHeaders": {
+		"User-Agent": "Docker-Client/25.0.8 (0bab007)"
+	},
+	"auths": {
+		"123456789123.dkr.ecr.us-east-2.amazonaws.com": {}
+	},
+	"credHelpers": {
+		"123456789123.dkr.ecr.us-east-2.amazonaws.com": "ecr-login"
+	}
+}

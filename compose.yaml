@@ -1,0 +1,45 @@
+services:
+  # Check for new images and restart things if a new image exists
+  # for any of our containers.
+  watchtower:
+    image: containrrr/watchtower:latest
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker/config.json:/config.json
+      - helper:/go/bin
+    environment:
+      HOME: /
+      # Use ${PATH} if you want your host PATH expanded at compose time
+      PATH: ${PATH}:/go/bin
+      AWS_REGION: us-west-2
+      WATCHTOWER_POLL_INTERVAL: "300"
+      WATCHTOWER_NOTIFICATIONS_HOSTNAME: "server-name"
+      # https://containrrr.dev/shoutrrr/v0.8/guides/slack/
+      WATCHTOWER_NOTIFICATION_URL: "slack://xoxb:123456789012-1234567890123-4mt0t4l1YL3g1T5L4cK70k3N@C001CH4NN3L"
+      WATCHTOWER_NOTIFICATION_REPORT: "true"
+      WATCHTOWER_NOTIFICATION_TEMPLATE: |-
+        {{- if .Report -}}
+          {{- with .Report -}}
+            {{- if ( or .Updated .Failed ) -}}
+        {{len .Scanned}} Scanned, {{len .Updated}} Updated, {{len .Failed}} Failed
+              {{- range .Updated}}
+        - {{.Name}} ({{.ImageName}}): {{.CurrentImageID.ShortID}} updated to {{.LatestImageID.ShortID}}
+              {{- end -}}
+              {{- range .Fresh}}
+        - {{.Name}} ({{.ImageName}}): {{.State}}
+              {{- end -}}
+              {{- range .Skipped}}
+        - {{.Name}} ({{.ImageName}}): {{.State}}: {{.Error}}
+              {{- end -}}
+              {{- range .Failed}}
+        - {{.Name}} ({{.ImageName}}): {{.State}}: {{.Error}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- else -}}
+          {{range .Entries -}}{{.Message}}{{"\n"}}{{- end -}}
+        {{- end -}}
+volumes:
+  helper:
+    external: true
